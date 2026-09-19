@@ -27,8 +27,23 @@ llm-pi-ai:
             medium: medium
             high: high
             xhigh: xhigh
+        # llama.cpp (llamacpp-sm120-mtp), text-only -- no --mmproj is passed,
+        # so despite the base checkpoint being natively multimodal this
+        # server serves text only. VRAM-exclusive with qwen3.8-27b-fp8 above
+        # on this box's single GPU (docs/aperture.md, linux_setup repo,
+        # "2026-09-09: removed qwen3.8-27b-fp8"): selecting one while the
+        # other is loaded forces a docker stop + cold-start swap that can
+        # exceed a client's own request timeout. Reasoning effort is fixed
+        # server-side (--reasoning-effort xhigh, --reasoning-budget 65536 in
+        # ~/git/linux_setup/docker/llama-swap/config.yaml) rather than
+        # tunable per request, so no reasoningEfforts map is listed here.
+        - id: qwen3.8-flash-next-iq4
+          name: Qwen3.8-Flash-Next IQ4_XS (llama.cpp, MTP speculative decoding)
+          contextWindow: 786432
+          input:
+            - text
 agent-default-model:
   provider: local
-  model: qwen3.8-27b-fp8
+  model: qwen3.8-flash-next-iq4
 ui-theme:
   preference: light
